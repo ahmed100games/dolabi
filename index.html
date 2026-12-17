@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>دولابي — هدومي وأطقمي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f1ec; --card:#ffffff; --ink:#15181b; --muted:#6d737a; --line:#e5dfd6;
+  --accent:#2b6b5c; --accent-soft:#e2efeb; --warn:#b4552f; --warn-soft:#f8e9e2;
+  --gold:#b8892b; --gold-soft:#f6edd8;
+  --r:20px; --tap:52px;
+  --shadow:0 2px 10px rgba(20,24,28,.06);
+  --shadow-lg:0 10px 40px rgba(20,24,28,.18);
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.55;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+.hide{display:none !important}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
+  background:rgba(244,241,236,.92); backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;
+}
+.topbar.stuck{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.logo{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  background:linear-gradient(150deg,#2b6b5c,#1d4d42); color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(43,107,92,.28);
+}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.2px;line-height:1.2}
+.brand p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.icon-btn{
+  width:46px;height:46px;border-radius:14px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.icon-btn:active{transform:scale(.95)}
+
+/* ---------- screens ---------- */
+main{padding:0 16px}
+.screen{display:none;animation:fade .22s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.sec-title h2{font-size:15px;font-weight:800}
+.sec-title span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;display:flex;align-items:center;gap:6px;
+  height:42px;padding:0 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);
+  font-size:14px;font-weight:600;color:#40474d;white-space:nowrap;
+}
+.chip .em{font-size:15px;line-height:1}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on .em{filter:grayscale(1) brightness(2)}
+
+/* ---------- wardrobe grid ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;box-shadow:var(--shadow);text-align:right;padding:0;
+  transition:transform .12s ease;
+}
+.item:active{transform:scale(.97)}
+.item .ph{position:relative;width:100%;aspect-ratio:1/1;background:#efeae2;overflow:hidden}
+.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.item .meta{padding:9px 11px 11px}
+.item .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.16);flex:none}
+.tag{
+  position:absolute;top:8px;inset-inline-start:8px;
+  background:rgba(21,24,27,.72);color:#fff;font-size:10.5px;font-weight:700;
+  padding:3px 8px;border-radius:999px;backdrop-filter:blur(4px);
+}
+
+/* ---------- empty states ---------- */
+.empty{
+  margin:26px 0;padding:30px 22px;text-align:center;
+  background:var(--card);border:1px dashed var(--line);border-radius:24px;
+}
+.empty .big{font-size:38px;line-height:1;margin-bottom:10px}
+.empty h3{font-size:16px;font-weight:800;margin-bottom:6px}
+.empty p{font-size:13.5px;color:var(--muted);max-width:30ch;margin:0 auto}
+.empty .btn{margin-top:16px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--tap);padding:0 22px;border-radius:16px;
+  background:var(--ink);color:#fff;font-size:15.5px;font-weight:700;
+  border:1px solid var(--ink);
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)}
+.btn.accent{background:var(--accent);border-color:var(--accent);box-shadow:0 4px 14px rgba(43,107,92,.24)}
+.btn.danger{background:#fff;color:#b3261e;border-color:#f0d3cf}
+.btn.block{width:100%}
+
+/* ---------- fab ---------- */
+.fab{
+  position:fixed;z-index:40;
+  inset-inline-end:18px; bottom:calc(84px + env(safe-area-inset-bottom));
+  height:58px;padding:0 22px 0 18px;border-radius:999px;
+  background:var(--accent);color:#fff;font-weight:800;font-size:16px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 24px rgba(43,107,92,.38);
+}
+.fab:active{transform:scale(.96)}
+
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:fixed;z-index:35;inset-inline:0;bottom:0;
+  display:flex;gap:6px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+.tabbar button{
+  flex:1;min-height:56px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11.5px;font-weight:700;color:var(--muted);
+}
+.tabbar button .ic{opacity:.75}
+.tabbar button.on{color:var(--accent);background:var(--accent-soft)}
+.tabbar button.on .ic{opacity:1}
+
+/* ---------- segmented view switch ---------- */
+.segmented{
+  display:flex;gap:4px;padding:5px;margin:6px 0 4px;
+  background:#eae5dc;border-radius:16px;
+}
+.segmented button{
+  flex:1;min-height:46px;border-radius:12px;
+  font-size:14px;font-weight:700;color:#5a6167;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.segmented button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(20,24,28,.1)}
+.hint{font-size:12px;color:var(--muted);margin:8px 4px 2px;text-align:center}
+
+/* ---------- outfit cards ---------- */
+.outfit{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:14px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+.outfit .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  height:30px;padding:0 12px;border-radius:999px;
+  font-size:12px;font-weight:800;
+}
+.badge.good{background:var(--accent-soft);color:#1f5449}
+.badge.mid{background:var(--gold-soft);color:#8a6519}
+.badge.bold{background:var(--warn-soft);color:#8f4322}
+.dots{display:flex;gap:5px;align-items:center}
+.dots .dot{width:14px;height:14px;box-shadow:0 0 0 2px #fff}
+
+.pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.piece{background:#f7f4ef;border-radius:16px;overflow:hidden}
+.piece .ph{width:100%;aspect-ratio:1/1;background:#efeae2}
+.piece .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.piece .lb{padding:7px 9px 8px;font-size:11.5px;font-weight:700;line-height:1.3}
+.piece .lb small{display:block;font-weight:500;color:var(--muted);font-size:10.5px;margin-top:1px}
+
+/* ---------- body composite ---------- */
+.stage{
+  position:relative;width:100%;max-width:252px;margin:0 auto;
+  aspect-ratio:300/620;border-radius:22px;
+  background:radial-gradient(120% 90% at 50% 0%,#fbf9f5 0%,#f1ece3 100%);
+  overflow:hidden;border:1px solid #eae4da;
+}
+.stage .silhouette{position:absolute;inset:0;width:100%;height:100%}
+.lay{position:absolute;overflow:hidden;background:#f3efe7;
+  box-shadow:0 2px 9px rgba(20,24,28,.10);border:1.5px solid #fff}
+.lay img{width:100%;height:100%;object-fit:cover;display:block;
+  transform:scale(1.22);transform-origin:50% 42%}
+.lay.top{left:22%;top:12.5%;width:56%;height:33%;border-radius:18px 18px 12px 12px}
+.lay.jacket{left:17%;top:11.5%;width:66%;height:36%;border-radius:18px;
+  clip-path:polygon(0 0,100% 0,100% 100%,58% 100%,50% 22%,42% 100%,0 100%)}
+.lay.bottom{left:27%;top:43%;width:46%;height:43%;border-radius:12px 12px 10px 10px;
+  clip-path:polygon(0 0,100% 0,100% 100%,56% 100%,50% 30%,44% 100%,0 100%)}
+.lay.shorts{left:27%;top:43%;width:46%;height:27%;border-radius:12px;
+  clip-path:polygon(0 0,100% 0,100% 100%,56% 100%,50% 44%,44% 100%,0 100%)}
+.lay.shoe{top:86.5%;width:19%;height:9%;border-radius:8px 8px 12px 12px;border:0;box-shadow:none;background:transparent}
+.lay.shoe img{transform:scale(1.3)}
+.lay.shoe.l{left:25%}
+.lay.shoe.r{left:57%}
+.lay.acc{left:75%;top:40%;width:18%;aspect-ratio:1/1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.lay.acc img{transform:scale(1.1)}
+.stage .cap{display:none}
+.stagecap{font-size:10.5px;color:#8b9097;text-align:center;margin:7px 0 0;line-height:1.4}
+.stage .emptybody{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;
+  font-size:12.5px;color:var(--muted);text-align:center;padding:20px;
+}
+
+/* ---------- sheets ---------- */
+.backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(15,18,20,.45);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:60;inset-inline:0;bottom:0;
+  max-height:92vh;display:flex;flex-direction:column;
+  background:var(--bg);border-radius:26px 26px 0 0;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:#d5cec2;margin:9px auto 0;flex:none}
+.sheet .shead{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px;flex:none}
+.sheet .shead h2{font-size:17px;font-weight:800}
+.sheet .shead button{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#eae5dc}
+.sheet .sbody{padding:6px 18px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet .sfoot{flex:none;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+
+/* ---------- form ---------- */
+.field{margin-bottom:16px}
+.field > label{display:block;font-size:13px;font-weight:800;margin-bottom:8px;color:#3c4348}
+.field .opt{font-weight:500;color:var(--muted);font-size:11.5px}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{
+  min-height:96px;border-radius:18px;background:var(--card);border:1.5px dashed var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:13.5px;font-weight:700;color:#3c4348;
+}
+.pick:active{background:#faf8f4}
+.pick .em{font-size:24px}
+.preview{
+  position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;
+  background:#efeae2;border:1px solid var(--line);
+}
+.preview img{width:100%;height:100%;object-fit:cover;display:block}
+.preview .retake{
+  position:absolute;inset-inline-end:10px;bottom:10px;
+  height:38px;padding:0 14px;border-radius:999px;background:rgba(21,24,27,.78);
+  color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;
+  backdrop-filter:blur(4px);
+}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cat{
+  min-height:52px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);
+  display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:700;
+}
+.cat .em{font-size:17px}
+.cat.on{border-color:var(--accent);background:var(--accent-soft);color:#1f5449}
+.colors{display:flex;flex-wrap:wrap;gap:9px}
+.color{
+  display:flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 8px;
+  border-radius:999px;background:var(--card);border:1.5px solid var(--line);
+  font-size:12.5px;font-weight:600;
+}
+.color .sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.14);flex:none}
+.color.on{border-color:var(--ink);background:#fff;box-shadow:0 0 0 1.5px var(--ink) inset}
+.input{
+  width:100%;min-height:52px;padding:0 14px;border-radius:14px;
+  background:var(--card);border:1.5px solid var(--line);
+  font:inherit;font-size:15px;color:var(--ink);
+}
+.input:focus{outline:none;border-color:var(--accent)}
+
+/* ---------- item detail ---------- */
+.detail-ph{width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:#efeae2;margin-bottom:14px}
+.detail-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:700}
+
+/* ---------- menu list ---------- */
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mrow{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
+  padding:0 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  font-size:14.5px;font-weight:700;text-align:right;
+}
+.mrow .em{font-size:19px}
+.mrow small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.mrow.danger{color:#b3261e}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;z-index:90;inset-inline:16px;bottom:calc(100px + env(safe-area-inset-bottom));
+  background:rgba(21,24,27,.94);color:#fff;border-radius:14px;
+  padding:12px 16px;font-size:13.5px;font-weight:600;text-align:center;
+  opacity:0;transform:translateY(10px);transition:all .22s ease;pointer-events:none;
+}
+#toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6.5a2 2 0 1 1 2-2"/>
+        <path d="M12 6.5 3.5 13a1.6 1.6 0 0 0 1 2.9h15a1.6 1.6 0 0 0 1-2.9Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>دولابي</h1>
+      <p id="countLine">لسه مفيش هدوم</p>
+    </div>
+  </div>
+  <button class="icon-btn" id="btnMenu" aria-label="إعدادات">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/>
+    </svg>
+  </button>
+</header>
+
+<main>
+  <section id="screen-wardrobe" class="screen active">
+    <div class="chips" id="catFilter"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hide" id="emptyWardrobe">
+      <div class="big">🧺</div>
+      <h3>الدولاب فاضي</h3>
+      <p>صوّر أول قطعة من هدومك: تيشيرت، بنطلون، جزمة… وابدأ تعمل أطقم.</p>
+      <button class="btn accent" data-add>ضيف أول قطعة</button>
+    </div>
+  </section>
+
+  <section id="screen-outfits" class="screen">
+    <div class="segmented" id="segmented">
+      <button data-view="pieces" class="on">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>
+        قطع جنب بعض
+      </button>
+      <button data-view="body">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="4.6" r="2.3"/><path d="M12 7.2v6.4M12 13.6 8.6 21M12 13.6 15.4 21M6.4 9.6 12 8.4l5.6 1.2"/></svg>
+        على الجسم
+      </button>
+    </div>
+    <p class="hint" id="viewHint">قطع جنب بعض — من غير أي AI، بتتولد على طول وبتشتغل أوفلاين.</p>
+    <div id="outfitList"></div>
+    <div class="empty hide" id="emptyOutfits">
+      <div class="big">✨</div>
+      <h3>محتاج قطع أكتر</h3>
+      <p>ضيف على الأقل قطعة علوية (تيشيرت أو قميص) وقطعة سفلية (بنطلون أو شورت) عشان أقدر أعملك أطقم.</p>
+      <button class="btn accent" data-add>ضيف قطعة</button>
+    </div>
+    <button class="btn ghost block hide" id="btnMore" style="margin:2px 0 8px">هات أطقم تانية</button>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-screen="wardrobe" class="on">
+    <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5 3.5 13a1.6 1.6 0 0 0 1 2.9h15a1.6 1.6 0 0 0 1-2.9Z"/></svg></span>
+    الهدوم
+  </button>
+  <button data-screen="outfits">
+    <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.4 5.1 5.6.8-4.1 3.9 1 5.6L12 15.7 7.1 18.4l1-5.6L4 8.9l5.6-.8Z"/></svg></span>
+    الأطقم
+  </button>
+</nav>
+
+<button class="fab" id="fab" aria-label="ضيف قطعة">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  ضيف قطعة
+</button>
+
+<div class="backdrop" id="backdrop"></div>
+
+<!-- ===== add / edit item ===== -->
+<div class="sheet" id="addSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead">
+    <h2 id="addTitle">ضيف قطعة</h2>
+    <button data-close aria-label="قفل">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sbody">
+    <div class="field">
+      <label>صورة القطعة</label>
+      <div id="photoEmpty">
+        <div class="pickrow">
+          <button class="pick" id="pickCamera"><span class="em">📷</span>صوّرها دلوقتي</button>
+          <button class="pick" id="pickGallery"><span class="em">🖼️</span>من المعرض</button>
+        </div>
+      </div>
+      <div class="preview hide" id="photoPreview">
+        <img id="previewImg" alt="">
+        <button class="retake" id="retake">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 9A8 8 0 0 0 6 5.5L4 8M4 15a8 8 0 0 0 14 3.5L20 16"/></svg>
+          غيّرها
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>النوع <span class="opt">— لازم تختار</span></label>
+      <div class="cats" id="catPicker"></div>
+    </div>
+
+    <div class="field">
+      <label>اللون <span class="opt">— اختياري، بيساعدني أظبّط التناسق</span></label>
+      <div class="colors" id="colorPicker"></div>
+    </div>
+
+    <div class="field">
+      <label>اسم <span class="opt">— اختياري</span></label>
+      <input class="input" id="itemName" type="text" placeholder="مثال: تيشيرت القطن الأبيض" maxlength="40" autocomplete="off">
+    </div>
+  </div>
+  <div class="sfoot">
+    <button class="btn accent block" id="saveItem" disabled>احفظ القطعة</button>
+  </div>
+</div>
+
+<!-- ===== item detail ===== -->
+<div class="sheet" id="itemSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead">
+    <h2 id="itemTitle">القطعة</h2>
+    <button data-close aria-label="قفل">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sbody" id="itemBody"></div>
+  <div class="sfoot" style="display:flex;gap:10px">
+    <button class="btn ghost" id="editItem" style="flex:1">تعديل</button>
+    <button class="btn danger" id="deleteItem" style="flex:1">امسحها</button>
+  </div>
+</div>
+
+<!-- ===== AI request ===== -->
+<div class="sheet" id="aiSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead">
+    <h2>صورة الطقم بالـAI</h2>
+    <button data-close aria-label="قفل">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sbody">
+    <div class="note" id="aiNote">
+      <b>الصورة دي بتيجي من برّه التطبيق.</b>
+      البرنامج هنا مش بيولّد صور بنفسه. هو بس بيجهّز لك الطلب، وتبعته لـInstinct في الشات، وهي ترجّعلك الصورة، وانت تحطها هنا وتتخزن مع الطقم.
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>صورتك انت <span class="opt">— بتستخدمها الصورة المولّدة</span></label>
+      <div id="myPhotoEmpty">
+        <div class="pickrow">
+          <button class="pick" id="pickMyCamera"><span class="em">🤳</span>صوّر نفسك</button>
+          <button class="pick" id="pickMyGallery"><span class="em">🖼️</span>من المعرض</button>
+        </div>
+      </div>
+      <div class="preview hide" id="myPhotoPreview" style="aspect-ratio:1/1;max-width:190px">
+        <img id="myPhotoImg" alt="">
+        <button class="retake" id="myPhotoChange">تغيير</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>الطلب اللي هتبعته <span class="opt">— جاهز، انسخه زي ما هو</span></label>
+      <textarea class="input" id="aiText" rows="7" readonly style="padding:12px 14px;height:auto;line-height:1.6;font-size:13px"></textarea>
+    </div>
+
+    <div class="mlist">
+      <button class="mrow" id="copyReq"><span class="em">📋</span><span>انسخ الطلب<small>الصقه في شات Instinct</small></span></button>
+      <button class="mrow" id="downloadCard"><span class="em">🖼️</span><span>نزّل بطاقة الطلب<small>صورة واحدة فيها صور القطع وطلبك — ابعتها في الشات</small></span></button>
+      <button class="mrow" id="uploadAi"><span class="em">⬇️</span><span>حطّ الصورة اللي رجعت<small>هتتخزن مع الطقم على جهازك</small></span></button>
+    </div>
+    <p class="hint" style="margin-top:14px">نصيحة: ابعت البطاقة + صورة ليك، واكتب "اعمل الصورة دي" — وهترجعلك صورة كاملة بالطقم.</p>
+  </div>
+</div>
+
+<!-- ===== menu ===== -->
+<div class="sheet" id="menuSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead">
+    <h2>إعدادات</h2>
+    <button data-close aria-label="قفل">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sbody">
+    <div class="mlist">
+      <div class="mrow" style="pointer-events:none"><span class="em">👕</span><span>عدد القطع<small id="menuCount">—</small></span></div>
+      <div class="mrow" style="pointer-events:none"><span class="em">💾</span><span>مكان التخزين<small id="menuStore">—</small></span></div>
+      <button class="mrow" id="backupBtn"><span class="em">⬇️</span><span>احفظ نسخة احتياطية<small>ملف فيه الهدوم والصور — احتفظ بيه</small></span></button>
+      <button class="mrow" id="restoreBtn"><span class="em">⬆️</span><span>رجّع نسخة<small>من ملف اتحفظ قبل كده</small></span></button>
+      <button class="mrow danger" id="wipeBtn"><span class="em">🗑️</span><span>امسح كل حاجة<small>مش بترجع تاني</small></span></button>
+    </div>
+    <p class="hint" style="margin-top:16px;line-height:1.6">
+      كل حاجة بتتحفظ على الموبايل بتاعك بس. مفيش سيرفر ومفيش حساب.<br>
+      لو مسحت بيانات المتصفح، الهدوم بتروح — عشان كده احفظ نسخة من وقت للتاني.
+    </p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileGallery" accept="image/*" hidden>
+<input type="file" id="fileMyCamera" accept="image/*" capture="user" hidden>
+<input type="file" id="fileMyGallery" accept="image/*" hidden>
+<input type="file" id="fileAi" accept="image/*" hidden>
+<input type="file" id="fileRestore" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   1. البيانات الأساسية
+   ========================================================= */
+const CATS=[
+  {k:'tshirt',l:'تيشيرت',em:'👕',g:'top'},
+  {k:'shirt', l:'قميص',  em:'👔',g:'top'},
+  {k:'pants', l:'بنطلون',em:'👖',g:'bottom'},
+  {k:'shorts',l:'شورت',  em:'🩳',g:'bottom'},
+  {k:'jacket',l:'جاكيت', em:'🧥',g:'jacket'},
+  {k:'shoes', l:'جزمة',  em:'👟',g:'shoes'},
+  {k:'accessory',l:'إكسسوار',em:'⌚',g:'acc'}
+];
+const CAT={}; CATS.forEach(c=>CAT[c.k]=c);
+
+const COLORS=[
+  {k:'white',l:'أبيض',hex:'#f4f2ec',kind:'neutral',L:.95},
+  {k:'offwhite',l:'أوف وايت',hex:'#ece5d7',kind:'neutral',L:.90},
+  {k:'beige',l:'بيج',hex:'#d9c6a5',kind:'neutral',L:.80},
+  {k:'gray',l:'رمادي',hex:'#9a9a9a',kind:'neutral',L:.62},
+  {k:'black',l:'أسود',hex:'#1d1d1f',kind:'neutral',L:.12},
+  {k:'navy',l:'كحلي',hex:'#22304d',kind:'neutral',L:.22},
+  {k:'denim',l:'جينز',hex:'#4d6a8a',kind:'denim',hue:210,L:.46},
+  {k:'blue',l:'أزرق',hex:'#2f6fb5',kind:'strong',hue:214,L:.45},
+  {k:'sky',l:'سماوي',hex:'#8ec5e6',kind:'strong',hue:200,L:.72},
+  {k:'teal',l:'تركواز',hex:'#2f9e93',kind:'strong',hue:176,L:.50},
+  {k:'green',l:'أخضر',hex:'#2f7d45',kind:'strong',hue:140,L:.38},
+  {k:'olive',l:'زيتي',hex:'#6d6f3c',kind:'strong',hue:60,L:.38},
+  {k:'yellow',l:'أصفر',hex:'#e8c33a',kind:'strong',hue:48,L:.60},
+  {k:'orange',l:'برتقالي',hex:'#d97a2b',kind:'strong',hue:28,L:.52},
+  {k:'red',l:'أحمر',hex:'#b3261e',kind:'strong',hue:5,L:.38},
+  {k:'burgundy',l:'نبيتي',hex:'#6b1f2a',kind:'strong',hue:352,L:.26},
+  {k:'pink',l:'وردي',hex:'#e08aa8',kind:'strong',hue:340,L:.65},
+  {k:'purple',l:'بنفسجي',hex:'#6a4a9e',kind:'strong',hue:265,L:.42},
+  {k:'brown',l:'بني',hex:'#6b4a2f',kind:'strong',hue:26,L:.28},
+  {k:'gold',l:'ذهبي',hex:'#c8a24a',kind:'strong',hue:44,L:.55}
+];
+const COL={}; COLORS.forEach(c=>COL[c.k]=c);
+
+/* =========================================================
+   2. التخزين — IndexedDB (و localStorage كخطة بديلة)
+   ========================================================= */
+const DB_NAME='dolabi', DB_VER=2;
+let db=null, storeMode='idb';
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    let req;
+    try{ req=indexedDB.open(DB_NAME,DB_VER); }catch(e){ return rej(e); }
+    req.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('items')) d.createObjectStore('items',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('meta'))  d.createObjectStore('meta');
+      if(!d.objectStoreNames.contains('looks')) d.createObjectStore('looks');
+    };
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error||new Error('idb'));
+    req.onblocked=()=>rej(new Error('idb blocked'));
+    setTimeout(()=>{ if(!db) rej(new Error('idb timeout')); },3000);
+  });
+}
+function pReq(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+function lsGet(k,d){ try{ const v=localStorage.getItem('dolabi:'+k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem('dolabi:'+k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+const Store={
+  async init(){
+    try{ db=await openDB(); storeMode='idb'; }
+    catch(e){ db=null; storeMode='ls'; }
+    return storeMode;
+  },
+  async items(){
+    if(storeMode==='idb'){
+      const all=await pReq(db.transaction('items','readonly').objectStore('items').getAll());
+      return all||[];
+    }
+    return lsGet('items',[]);
+  },
+  async putItem(it){
+    if(storeMode==='idb'){
+      const tx=db.transaction('items','readwrite');
+      tx.objectStore('items').put(it);
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    const all=lsGet('items',[]); const i=all.findIndex(x=>x.id===it.id);
+    if(i>=0) all[i]=it; else all.push(it);
+    if(!lsSet('items',all)) throw new Error('full');
+  },
+  async delItem(id){
+    if(storeMode==='idb'){
+      const tx=db.transaction('items','readwrite');
+      tx.objectStore('items').delete(id);
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    lsSet('items',lsGet('items',[]).filter(x=>x.id!==id));
+  },
+  async getMeta(k){
+    if(storeMode==='idb') return pReq(db.transaction('meta','readonly').objectStore('meta').get(k));
+    return lsGet('meta',{})[k];
+  },
+  async setMeta(k,v){
+    if(storeMode==='idb'){
+      const tx=db.transaction('meta','readwrite');
+      tx.objectStore('meta').put(v,k);
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    const m=lsGet('meta',{}); m[k]=v; lsSet('meta',m);
+  },
+  async getLook(sig){
+    if(storeMode==='idb') return pReq(db.transaction('looks','readonly').objectStore('looks').get(sig));
+    return lsGet('looks',{})[sig];
+  },
+  async setLook(sig,v){
+    if(storeMode==='idb'){
+      const tx=db.transaction('looks','readwrite');
+      tx.objectStore('looks').put(v,sig);
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    const l=lsGet('looks',{}); l[sig]=v; lsSet('looks',l);
+  },
+  async delLook(sig){
+    if(storeMode==='idb'){
+      const tx=db.transaction('looks','readwrite');
+      tx.objectStore('looks').delete(sig);
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    const l=lsGet('looks',{}); delete l[sig]; lsSet('looks',l);
+  },
+  async wipe(){
+    if(storeMode==='idb'){
+      const tx=db.transaction(['items','meta','looks'],'readwrite');
+      tx.objectStore('items').clear(); tx.objectStore('meta').clear(); tx.objectStore('looks').clear();
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+      return;
+    }
+    lsSet('items',[]); lsSet('meta',{}); lsSet('looks',{});
+  }
+};
+
+/* =========================================================
+   3. أدوات صغيرة
+   ========================================================= */
+const $ =s=>document.querySelector(s);
+const $$=s=>Array.prototype.slice.call(document.querySelectorAll(s));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const objURLs=new Map();
+function objURL(key,blob){
+  if(typeof blob==='string') return blob;
+  if(objURLs.has(key)) return objURLs.get(key);
+  const u=URL.createObjectURL(blob);
+  objURLs.set(key,u);
+  return u;
+}
+function freeURLs(){ objURLs.forEach(u=>{ if(u.indexOf('blob:')===0) URL.revokeObjectURL(u); }); objURLs.clear(); }
+
+let toastT=null;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2600);
+}
+
+async function compress(file,maxSide,q){
+  maxSide=maxSide||1100; q=q||0.8;
+  let src=null, w=0, h=0;
+  try{
+    src=await createImageBitmap(file,{imageOrientation:'from-image'});
+    w=src.width; h=src.height;
+  }catch(e){
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    src=img; w=img.naturalWidth; h=img.naturalHeight;
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  const scale=Math.min(1,maxSide/Math.max(w,h));
+  const cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+  const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='#fff'; cx.fillRect(0,0,cw,ch);
+  cx.drawImage(src,0,0,cw,ch);
+  return await new Promise(res=>cv.toBlob(res,'image/jpeg',q));
+}
+
+function blobToDataURL(blob){
+  if(typeof blob==='string') return Promise.resolve(blob);
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(blob); });
+}
+async function dataURLToBlob(dataUrl){
+  const r=await fetch(dataUrl); return await r.blob();
+}
+function itemLabel(it){
+  if(!it) return '';
+  if(it.name && it.name.trim()) return it.name.trim();
+  const c=CAT[it.cat]?CAT[it.cat].l:'قطعة';
+  const col=it.color&&COL[it.color]?COL[it.color].l:'';
+  return (c+' '+(col||'')).trim();
+}
+
+/* =========================================================
+   4. قواعد التناسق وتوليد الأطقم
+   ========================================================= */
+function pairScore(a,b){
+  if(!a||!b) return null;
+  const A=a.color?COL[a.color]:null, B=b.color?COL[b.color]:null;
+  if(!A||!B) return 0.80;                                   // من غير لون: بنعامله كأنه محايد
+  if(A.kind==='neutral'||B.kind==='neutral') return 1.00;   // المحايد بيمشي مع أي حاجة
+  if(A.kind==='denim'||B.kind==='denim') return 0.92;       // الجينز شبه محايد
+  let d=Math.abs(A.hue-B.hue); if(d>180) d=360-d;
+  let s;
+  if(d<=18) s=0.84;        // نفس الدرجة
+  else if(d<=50) s=0.96;   // ألوان متجاورة
+  else if(d<=85) s=0.58;   // ممكن يتخانقوا
+  else if(d<=150) s=0.42;  // تعارض واضح
+  else s=0.74;             // متكاملين — جريء بس شغال
+  if(Math.abs(A.L-B.L)<0.12) s-=0.12;   // نفس درجة الفتح بيقلل التمييز
+  return Math.max(0.15,Math.min(1,s));
+}
+
+function scoreOutfit(o){
+  const parts=[];
+  const add=(a,b,w)=>{ if(a&&b){ const s=pairScore(a,b); if(s!=null) parts.push([s,w]); } };
+  add(o.top,o.bottom,3);
+  add(o.top,o.jacket,2);
+  add(o.bottom,o.jacket,1.5);
+  add(o.bottom,o.shoes,1.2);
+  add(o.top,o.shoes,0.8);
+  add(o.top,o.acc,1);
+  add(o.bottom,o.acc,0.6);
+  let sum=0,ws=0; parts.forEach(([s,w])=>{sum+=s*w;ws+=w;});
+  const score=ws?sum/ws:0.8;
+  let label='متناسق', cls='good';
+  if(score>=0.90) {label='متناسق جداً'; cls='good';}
+  else if(score>=0.74){label='متناسق'; cls='good';}
+  else if(score>=0.60){label='مقبول'; cls='mid';}
+  else {label='جريء شوية'; cls='bold';}
+  return {score,label,cls};
+}
+
+function groupsOf(list){
+  const g={top:[],bottom:[],jacket:[],shoes:[],acc:[]};
+  list.forEach(it=>{ const c=CAT[it.cat]; if(c&&g[c.g]) g[c.g].push(it); });
+  return g;
+}
+function sigOf(o){
+  return [o.top?o.top.id:'-', o.bottom?o.bottom.id:'-', o.jacket?o.jacket.id:'-',
+          o.shoes?o.shoes.id:'-', o.acc?o.acc.id:'-'].join('|');
+}
+function bestPick(pool,anchors){
+  if(!pool||!pool.length) return null;
+  let best=null,bestS=-1;
+  pool.forEach(it=>{
+    let sum=0,w=0;
+    anchors.forEach(a=>{ if(!a||a.id===it.id) return; const s=pairScore(a,it); if(s!=null){sum+=s;w++;} });
+    const s=w?sum/w:0.8;
+    if(s>bestS){bestS=s;best=it;}
+  });
+  return best;
+}
+
+let lookCache={};
+
+function buildOutfits(count,offset){
+  const g=groupsOf(items);
+  if(!g.top.length||!g.bottom.length) return {need:true};
+  const pairs=[];
+  g.top.forEach(t=>g.bottom.forEach(b=>pairs.push({t,b,s:pairScore(t,b)})));
+  pairs.sort((x,y)=>y.s-x.s);
+  const N=pairs.length;
+  const out=[]; const usedPair=new Set(); const usedTop=new Set();
+  const take=(distinctTops)=>{
+    let idx=offset%N, guard=0;
+    while(out.length<count && guard<N*2){
+      const pr=pairs[idx%N]; idx++; guard++;
+      const key=pr.t.id+'>'+pr.b.id;
+      if(usedPair.has(key)) continue;
+      if(distinctTops && usedTop.has(pr.t.id)) continue;
+      usedPair.add(key); usedTop.add(pr.t.id);
+      const jacket=bestPick(g.jacket,[pr.t,pr.b]);
+      const shoes=bestPick(g.shoes,[pr.b,pr.t]);
+      const acc=bestPick(g.acc,[pr.t,pr.b]);
+      const o={top:pr.t,bottom:pr.b,jacket,shoes,acc};
+      o.sig=sigOf(o);
+      const sc=scoreOutfit(o); o.score=sc.score; o.label=sc.label; o.cls=sc.cls;
+      out.push(o);
+    }
+  };
+  take(true);
+  if(out.length<count) take(false);
+  return {list:out,pairCount:N};
+}
+
+/* =========================================================
+   5. العرض
+   ========================================================= */
+let items=[], filter='all', view='pieces', page=0, myPhoto=null;
+let rendered=[], currentLookSig=null, editingId=null;
+let draft={photo:null,cat:null,color:null};
+
+function injectCSS(){
+  const css=`
+  .row-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .mini{flex:1;min-height:48px;border-radius:14px;background:#f2eee7;border:1px solid var(--line);
+    font-size:13px;font-weight:700;color:#3c4348;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
+  .mini.accent{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(43,107,92,.22)}
+  .mini.danger{color:#b3261e;background:#fff}
+  .note{background:#fff8ea;border:1px solid #f0e0bb;border-radius:16px;padding:13px 14px;font-size:12.8px;line-height:1.7;color:#6a5527}
+  .note b{display:block;margin-bottom:5px;color:#4a3a12}
+  .aiwrap{position:relative;width:100%;max-width:320px;margin:0 auto;border-radius:18px;overflow:hidden;background:#efeae2}
+  .aiwrap img{width:100%;display:block}
+  .aiwrap .tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(43,107,92,.9)}
+  .count-n{opacity:.55;font-size:12px}
+  `;
+  const s=document.createElement('style'); s.textContent=css; document.head.appendChild(s);
+}
+
+function photoSrc(it){ return objURL(it.id,it.photo); }
+
+function renderWardrobe(){
+  const counts={}; items.forEach(i=>counts[i.cat]=(counts[i.cat]||0)+1);
+  let html=`<button class="chip ${filter==='all'?'on':''}" data-f="all">الكل <span class="count-n">${items.length}</span></button>`;
+  CATS.forEach(c=>{
+    if(!counts[c.k]) return;
+    html+=`<button class="chip ${filter===c.k?'on':''}" data-f="${c.k}"><span class="em">${c.em}</span>${c.l} <span class="count-n">${counts[c.k]}</span></button>`;
+  });
+  $('#catFilter').innerHTML=html;
+
+  const list=items.filter(i=>filter==='all'||i.cat===filter).sort((a,b)=>b.createdAt-a.createdAt);
+  $('#grid').innerHTML=list.map(it=>{
+    const c=CAT[it.cat]||{l:'قطعة',em:'•'};
+    const col=it.color&&COL[it.color];
+    return `<button class="item" data-id="${it.id}">
+      <div class="ph"><img src="${photoSrc(it)}" alt="${esc(itemLabel(it))}" loading="lazy"><span class="tag">${c.em} ${c.l}</span></div>
+      <div class="meta">
+        <div class="nm">${esc(itemLabel(it))}</div>
+        <div class="sub">${col?`<span class="dot" style="background:${col.hex}"></span>${col.l}`:`<span>${c.l}</span>`}</div>
+      </div></button>`;
+  }).join('');
+
+  $('#emptyWardrobe').classList.toggle('hide',items.length>0);
+  const n=items.length;
+  $('#countLine').textContent = n===0?'لسه مفيش هدوم':(n===1?'قطعة واحدة في الدولاب':(n===2?'قطعتين في الدولاب':(n<=10?n+' قطع في الدولاب':n+' قطعة في الدولاب')));
+  $('#menuCount').textContent = n? n+' قطعة':'فاضي';
+  $('#menuStore').textContent = storeMode==='idb'?'محفوظة على الجهاز (IndexedDB)':'ذاكرة المتصفح (وضع بديل)';
+}
+
+const SIL=`<svg class="silhouette" viewBox="0 0 300 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <g fill="#e8e2d7">
+    <circle cx="150" cy="44" r="26"/>
+    <rect x="140" y="64" width="20" height="24" rx="9"/>
+    <path d="M84 86h132l-12 172H96z"/>
+    <path d="M84 88 64 96l-8 208 22 4z"/>
+    <path d="M216 88l20 8 8 208-22 4z"/>
+    <path d="M96 252h108l-4 54H100z"/>
+    <path d="M104 300h42l-4 228h-32z"/>
+    <path d="M196 300h-42l4 228h32z"/>
+    <ellipse cx="126" cy="534" rx="20" ry="10"/>
+    <ellipse cx="174" cy="534" rx="20" ry="10"/>
+  </g></svg>`;
+
+function piecesHTML(o){
+  const arr=[o.top,o.jacket,o.bottom,o.shoes,o.acc].filter(Boolean);
+  return `<div class="pieces">${arr.map(it=>{
+    const c=CAT[it.cat]||{l:'قطعة'};
+    const col=it.color&&COL[it.color];
+    return `<div class="piece">
+      <div class="ph"><img src="${photoSrc(it)}" alt="${esc(itemLabel(it))}" loading="lazy"></div>
+      <div class="lb">${esc(itemLabel(it))}<small>${c.l}${col?' · '+col.l:''}</small></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function stageHTML(o){
+  const L=(cls,it)=>it?`<div class="lay ${cls}"><img src="${photoSrc(it)}" alt="" loading="lazy"></div>`:'';
+  const bottomCls = o.bottom.cat==='shorts'?'shorts':'bottom';
+  return `<div class="stage">
+    ${SIL}
+    ${L('top',o.top)}
+    ${L(bottomCls,o.bottom)}
+    ${L('jacket',o.jacket)}
+    ${L('shoe l',o.shoes)}${L('shoe r',o.shoes)}
+    ${L('acc',o.acc)}
+  </div>
+  <p class="stagecap">معاينة تقريبية على جسم مرسوم — دي مش صورة حقيقية</p>`;
+}
+
+function bodyHTML(o){
+  const look=lookCache[o.sig];
+  if(look&&look.photo){
+    return `<div class="aiwrap">
+      <img src="${objURL('look:'+o.sig,look.photo)}" alt="الطقم على الجسم — صورة AI">
+      <span class="tag">✨ صورة AI</span>
+    </div>
+    <div class="row-actions">
+      <button class="mini" data-ai="${o.sig}">صورة تانية</button>
+      <button class="mini" data-ailook="${o.sig}">غيّر الصورة</button>
+      <button class="mini danger" data-aidel="${o.sig}">شيلها</button>
+    </div>`;
+  }
+  return stageHTML(o)+`<div class="row-actions">
+    <button class="mini accent" data-ai="${o.sig}">✨ اعمل صورة AI للطقم ده</button>
+  </div>`;
+}
+
+function outfitCard(o){
+  const dots=[o.top,o.jacket,o.bottom,o.shoes,o.acc].filter(Boolean)
+    .map(i=>i.color&&COL[i.color]?`<span class="dot" style="background:${COL[i.color].hex}"></span>`:'').join('');
+  return `<article class="outfit" data-sig="${o.sig}">
+    <div class="head"><span class="badge ${o.cls}">${o.label}</span><div class="dots">${dots}</div></div>
+    ${view==='pieces'?piecesHTML(o):bodyHTML(o)}
+  </article>`;
+}
+
+function renderOutfits(){
+  $('#viewHint').textContent = view==='pieces'
+    ? 'قطع جنب بعض — من غير أي AI، بتتولد على طول وبتشتغل أوفلاين.'
+    : 'على الجسم — الصورة بتيجي من برّه التطبيق عن طريق Instinct. من غير صورة، بتشوف معاينة تقريبية.';
+  const res=buildOutfits(4,page*4);
+  if(res.need){
+    rendered=[];
+    $('#outfitList').innerHTML='';
+    $('#emptyOutfits').classList.remove('hide');
+    $('#btnMore').classList.add('hide');
+    return;
+  }
+  rendered=res.list;
+  $('#emptyOutfits').classList.add('hide');
+  $('#outfitList').innerHTML=res.list.map(outfitCard).join('');
+  $('#btnMore').classList.toggle('hide', res.pairCount<=4);
+}
+
+/* =========================================================
+   6. الشيتات والفورم
+   ========================================================= */
+function openSheet(sel){ $('#backdrop').classList.add('on'); $(sel).classList.add('on'); document.body.style.overflow='hidden'; }
+function closeSheets(){
+  $('#backdrop').classList.remove('on');
+  $$('.sheet').forEach(s=>s.classList.remove('on'));
+  document.body.style.overflow='';
+}
+let draftURL=null, myPhotoURL=null;
+
+function renderPhotoPreview(){
+  if(draftURL){ URL.revokeObjectURL(draftURL); draftURL=null; }
+  if(draft.photo){
+    draftURL=URL.createObjectURL(draft.photo);
+    $('#previewImg').src=draftURL;
+    $('#photoPreview').classList.remove('hide');
+    $('#photoEmpty').classList.add('hide');
+  }else{
+    $('#photoPreview').classList.add('hide');
+    $('#photoEmpty').classList.remove('hide');
+  }
+  $('#saveItem').disabled=!(draft.photo&&draft.cat);
+}
+function renderCatPicker(){
+  $('#catPicker').innerHTML=CATS.map(c=>
+    `<button class="cat ${draft.cat===c.k?'on':''}" data-cat="${c.k}"><span class="em">${c.em}</span>${c.l}</button>`
+  ).join('');
+}
+function renderColorPicker(){
+  $('#colorPicker').innerHTML=COLORS.map(c=>
+    `<button class="color ${draft.color===c.k?'on':''}" data-color="${c.k}"><span class="sw" style="background:${c.hex}"></span>${c.l}</button>`
+  ).join('');
+}
+function openAdd(id){
+  editingId=id||null;
+  const it=id?items.find(x=>x.id===id):null;
+  draft={photo:it?it.photo:null,cat:it?it.cat:null,color:it?(it.color||null):null};
+  $('#addTitle').textContent=it?'عدّل القطعة':'ضيف قطعة';
+  $('#itemName').value=it&&it.name?it.name:'';
+  $('#saveItem').textContent=it?'احفظ التعديل':'احفظ القطعة';
+  renderCatPicker(); renderColorPicker(); renderPhotoPreview();
+  openSheet('#addSheet');
+}
+
+async function saveItem(){
+  if(!draft.photo||!draft.cat) return;
+  const name=$('#itemName').value.trim();
+  const btn=$('#saveItem'); btn.disabled=true; btn.textContent='بيحفظ…';
+  try{
+    if(editingId){
+      const it=items.find(x=>x.id===editingId);
+      const upd=Object.assign({},it,{cat:draft.cat,color:draft.color||null,name:name,photo:draft.photo});
+      await Store.putItem(upd);
+    }else{
+      await Store.putItem({id:uid(),cat:draft.cat,color:draft.color||null,name:name,photo:draft.photo,createdAt:Date.now()});
+    }
+    items=await Store.items();
+    freeURLs(); renderWardrobe(); renderOutfits();
+    closeSheets();
+    toast(editingId?'اتعدّلت ✓':'اتحفظت في الدولاب ✓');
+  }catch(e){
+    toast('مقدرتش أحفظ — يمكن ذاكرة الجهاز مليانة');
+  }finally{
+    btn.disabled=false; btn.textContent=editingId?'احفظ التعديل':'احفظ القطعة';
+  }
+}
+
+function openItem(id){
+  const it=items.find(x=>x.id===id); if(!it) return;
+  const c=CAT[it.cat]||{l:'قطعة',em:'•'};
+  const col=it.color&&COL[it.color];
+  $('#itemTitle').textContent=itemLabel(it);
+  $('#itemBody').innerHTML=`
+    <div class="detail-ph"><img src="${photoSrc(it)}" alt="${esc(itemLabel(it))}"></div>
+    <div class="kv"><span>النوع</span><span>${c.em} ${c.l}</span></div>
+    <div class="kv"><span>اللون</span><span>${col?`<span class="dot" style="background:${col.hex};display:inline-block;vertical-align:-2px;margin-inline-end:6px"></span>${col.l}`:'مش محدد'}</span></div>
+    <div class="kv"><span>ضفتها</span><span>${new Date(it.createdAt).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</span></div>`;
+  $('#editItem').dataset.id=id;
+  const del=$('#deleteItem');
+  del.dataset.id=id; del.dataset.armed=''; del.textContent='امسحها';
+  openSheet('#itemSheet');
+}
+
+async function deleteItem(id){
+  await Store.delItem(id);
+  items=await Store.items();
+  freeURLs(); renderWardrobe(); renderOutfits();
+  closeSheets(); toast('اتمسحت');
+}
+
+/* =========================================================
+   7. وضع الصورة بالـAI (الطلب بيتبعت برّه التطبيق)
+   ========================================================= */
+function reqText(o){
+  const L=[];
+  L.push('اعمل لي صورة كاملة ليّا لابس الطقم ده بالظبط، من صور الهدوم اللي هبعتهالك:');
+  L.push('• العلوي: '+itemLabel(o.top));
+  if(o.jacket) L.push('• الجاكيت: '+itemLabel(o.jacket));
+  L.push('• السفلي: '+itemLabel(o.bottom));
+  if(o.shoes) L.push('• الجزمة: '+itemLabel(o.shoes));
+  if(o.acc)   L.push('• الإكسسوار: '+itemLabel(o.acc));
+  L.push('');
+  L.push('حافظ على لون وشكل كل قطعة زي ما هي في صورتها. حطها على جسمي في الصورة اللي هبعتهالك، واقف طبيعي، إضاءة نهارية، خلفية فاتحة سادة، من الراس للرجلين.');
+  return L.join('\n');
+}
+function renderMyPhoto(){
+  if(myPhotoURL){ URL.revokeObjectURL(myPhotoURL); myPhotoURL=null; }
+  if(myPhoto){
+    myPhotoURL=URL.createObjectURL(myPhoto);
+    $('#myPhotoImg').src=myPhotoURL;
+    $('#myPhotoPreview').classList.remove('hide');
+    $('#myPhotoEmpty').classList.add('hide');
+  }else{
+    $('#myPhotoPreview').classList.add('hide');
+    $('#myPhotoEmpty').classList.remove('hide');
+  }
+}
+function openAi(sig){
+  const o=rendered.find(x=>x.sig===sig); if(!o) return;
+  currentLookSig=sig;
+  $('#aiText').value=reqText(o);
+  renderMyPhoto();
+  openSheet('#aiSheet');
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=t; ta.style.position='fixed'; ta.style.top='-999px';
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand('copy'); ta.remove(); return ok;
+    }catch(_){ return false; }
+  }
+}
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+}
+function loadImg(src){
+  return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+}
+function drawCover(c,img,x,y,w,h,r){
+  const ir=img.width/img.height, br=w/h;
+  let sw,sh,sx,sy;
+  if(ir>br){ sh=img.height; sw=sh*br; sx=(img.width-sw)/2; sy=0; }
+  else{ sw=img.width; sh=sw/br; sx=0; sy=(img.height-sh)/2; }
+  c.save(); roundRect(c,x,y,w,h,r); c.clip();
+  c.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+  c.restore();
+}
+function wrapText(c,text,maxW){
+  const out=[];
+  text.split('\n').forEach(par=>{
+    if(!par.trim()){ out.push(''); return; }
+    let line='';
+    par.split(' ').forEach(w=>{
+      const t=line?line+' '+w:w;
+      if(c.measureText(t).width>maxW && line){ out.push(line); line=w; }
+      else line=t;
+    });
+    if(line) out.push(line);
+  });
+  return out;
+}
+function clipText(c,t,maxW){
+  if(c.measureText(t).width<=maxW) return t;
+  let s=t;
+  while(s.length>2 && c.measureText(s+'…').width>maxW) s=s.slice(0,-1);
+  return s+'…';
+}
+
+async function buildRequestCard(o){
+  const pieces=[o.top,o.jacket,o.bottom,o.shoes,o.acc].filter(Boolean);
+  const W=1080, PAD=54, GAP=22;
+  const cols=pieces.length<=2?2:3;
+  const cellW=Math.floor((W-PAD*2-GAP*(cols-1))/cols);
+  const cellH=Math.round(cellW*1.08);
+  const rows=Math.ceil(pieces.length/cols);
+  const text=reqText(o);
+  const meas=document.createElement('canvas').getContext('2d');
+  meas.font='500 30px system-ui, Tahoma, Arial';
+  const lines=wrapText(meas,text,W-PAD*2-56);
+  const headH=180, gridH=rows*(cellH+56), textH=lines.length*46+56;
+  const H=headH+gridH+40+textH+110;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c=cv.getContext('2d');
+  c.fillStyle='#f4f1ec'; c.fillRect(0,0,W,H);
+  c.direction='rtl'; c.textAlign='right'; c.textBaseline='top';
+  c.fillStyle='#15181b'; c.font='bold 54px system-ui, Tahoma, Arial';
+  c.fillText('بطاقة طلب صورة طقم', W-PAD, 50);
+  c.fillStyle='#6d737a'; c.font='500 28px system-ui, Tahoma, Arial';
+  c.fillText('من تطبيق «دولابي» — ابعتها في شات Instinct ومعاها صورتك', W-PAD, 118);
+  let y=headH;
+  for(let i=0;i<pieces.length;i++){
+    const r=Math.floor(i/cols), col=i%cols;
+    const x=W-PAD-cellW-col*(cellW+GAP);
+    const yy=y+r*(cellH+56);
+    c.fillStyle='#ffffff'; roundRect(c,x,yy,cellW,cellH,24); c.fill();
+    try{
+      const img=await loadImg(photoSrc(pieces[i]));
+      drawCover(c,img,x+6,yy+6,cellW-12,cellH-12,18);
+    }catch(e){}
+    c.fillStyle='#15181b'; c.font='bold 26px system-ui, Tahoma, Arial';
+    c.fillText(clipText(c,itemLabel(pieces[i]),cellW),x+cellW,yy+cellH+10);
+  }
+  y=y+gridH+20;
+  c.fillStyle='#ffffff'; roundRect(c,PAD,y,W-PAD*2,textH,24); c.fill();
+  c.fillStyle='#3c4348'; c.font='500 30px system-ui, Tahoma, Arial';
+  lines.forEach((ln,i)=>c.fillText(ln,W-PAD-28,y+28+i*46));
+  c.fillStyle='#8b9097'; c.font='500 24px system-ui, Tahoma, Arial';
+  c.fillText('صورك وهدومك على جهازك انت بس — مفيش حاجة بتترفع من التطبيق.', W-PAD, H-58);
+  return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
+function downloadBlob(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+}
+async function removeLook(sig){
+  await Store.delLook(sig); delete lookCache[sig];
+  renderOutfits(); toast('اتشالت');
+}
+
+/* =========================================================
+   8. نسخة احتياطية / استرجاع / تصفير
+   ========================================================= */
+async function loadLooks(){
+  lookCache={};
+  if(storeMode==='idb'){
+    try{
+      const s=db.transaction('looks','readonly').objectStore('looks');
+      const keys=await pReq(s.getAllKeys());
+      const vals=await pReq(s.getAll());
+      keys.forEach((k,i)=>{ lookCache[k]=vals[i]; });
+    }catch(e){ lookCache={}; }
+  }else{
+    lookCache=lsGet('looks',{});
+  }
+}
+async function backup(){
+  try{
+    toast('بجهّز النسخة…');
+    const data={app:'dolabi',v:1,at:new Date().toISOString(),items:[],looks:{}};
+    for(const it of items){
+      data.items.push({id:it.id,cat:it.cat,color:it.color||null,name:it.name||'',createdAt:it.createdAt,photo:await blobToDataURL(it.photo)});
+    }
+    for(const k in lookCache){
+      const l=lookCache[k];
+      if(l&&l.photo) data.looks[k]={photo:await blobToDataURL(l.photo),at:l.at||Date.now()};
+    }
+    if(myPhoto) data.myPhoto=await blobToDataURL(myPhoto);
+    const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    downloadBlob(blob,'dolabi-backup-'+new Date().toISOString().slice(0,10)+'.json');
+    toast('النسخة اتحفظت في التنزيلات ✓');
+  }catch(e){ toast('مقدرتش أعمل النسخة'); }
+}
+async function restore(file){
+  try{
+    const txt=await file.text();
+    const data=JSON.parse(txt);
+    if(!data||data.app!=='dolabi'||!Array.isArray(data.items)) throw new Error('bad');
+    for(const it of data.items){
+      const photo=typeof it.photo==='string'?await dataURLToBlob(it.photo):it.photo;
+      await Store.putItem({id:it.id||uid(),cat:it.cat,color:it.color||null,name:it.name||'',createdAt:it.createdAt||Date.now(),photo});
+    }
+    if(data.looks){
+      for(const k in data.looks){
+        const l=data.looks[k];
+        if(l&&l.photo) await Store.setLook(k,{photo:typeof l.photo==='string'?await dataURLToBlob(l.photo):l.photo,at:l.at||Date.now()});
+      }
+    }
+    if(data.myPhoto){
+      const blob=typeof data.myPhoto==='string'?await dataURLToBlob(data.myPhoto):data.myPhoto;
+      await Store.setMeta('myPhoto',blob); myPhoto=blob;
+    }
+    items=await Store.items();
+    await loadLooks();
+    freeURLs(); renderWardrobe(); renderOutfits();
+    toast('النسخة رجعت ✓');
+  }catch(e){ toast('الملف مش صالح'); }
+}
+
+/* =========================================================
+   9. الربط والتشغيل
+   ========================================================= */
+function switchScreen(name){
+  $$('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
+  $$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.screen===name));
+  const fab=$('#fab');
+  if(fab) fab.style.display = name==='outfits' ? 'none' : 'flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setView(v,silent){
+  view=v;
+  $$('#segmented button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  Store.setMeta('view',v);
+  if(!silent) renderOutfits();
+}
+
+function bind(){
+  $('#fab').addEventListener('click',()=>openAdd());
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('[data-add]');
+    if(a){ e.preventDefault(); openAdd(); }
+  });
+  $('#btnMenu').addEventListener('click',()=>openSheet('#menuSheet'));
+  $('#backdrop').addEventListener('click',closeSheets);
+  $$('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
+  $$('.tabbar button').forEach(b=>b.addEventListener('click',()=>switchScreen(b.dataset.screen)));
+
+  $('#catFilter').addEventListener('click',e=>{
+    const b=e.target.closest('[data-f]'); if(!b) return;
+    filter=b.dataset.f; renderWardrobe();
+  });
+  $('#grid').addEventListener('click',e=>{
+    const b=e.target.closest('[data-id]'); if(!b) return;
+    openItem(b.dataset.id);
+  });
+  $('#segmented').addEventListener('click',e=>{
+    const b=e.target.closest('[data-view]'); if(!b) return;
+    if(b.dataset.view!==view) setView(b.dataset.view);
+  });
+  $('#btnMore').addEventListener('click',()=>{ page++; renderOutfits(); });
+
+  $('#outfitList').addEventListener('click',e=>{
+    const ai=e.target.closest('[data-ai]');
+    if(ai){ openAi(ai.dataset.ai); return; }
+    const ch=e.target.closest('[data-ailook]');
+    if(ch){ currentLookSig=ch.dataset.ailook; $('#fileAi').click(); return; }
+    const dl=e.target.closest('[data-aidel]');
+    if(dl){ removeLook(dl.dataset.aidel); return; }
+  });
+
+  /* صورة القطعة */
+  $('#pickCamera').addEventListener('click',()=>$('#fileCamera').click());
+  $('#pickGallery').addEventListener('click',()=>$('#fileGallery').click());
+  $('#retake').addEventListener('click',()=>$('#fileGallery').click());
+  ['#fileCamera','#fileGallery'].forEach(sel=>{
+    $(sel).addEventListener('change',async e=>{
+      const f=e.target.files&&e.target.files[0];
+      e.target.value='';
+      if(!f) return;
+      try{ draft.photo=await compress(f,1100,0.8); renderPhotoPreview(); }
+      catch(err){ toast('الصورة مش مقروءة، جرّب غيرها'); }
+    });
+  });
+  $('#catPicker').addEventListener('click',e=>{
+    const b=e.target.closest('[data-cat]'); if(!b) return;
+    draft.cat=b.dataset.cat; renderCatPicker(); renderPhotoPreview();
+  });
+  $('#colorPicker').addEventListener('click',e=>{
+    const b=e.target.closest('[data-color]'); if(!b) return;
+    draft.color=(draft.color===b.dataset.color)?null:b.dataset.color;
+    renderColorPicker();
+  });
+  $('#saveItem').addEventListener('click',saveItem);
+
+  /* تفاصيل القطعة */
+  $('#editItem').addEventListener('click',e=>{ const id=e.target.dataset.id; closeSheets(); setTimeout(()=>openAdd(id),180); });
+  $('#deleteItem').addEventListener('click',e=>{
+    const b=e.target;
+    if(b.dataset.armed==='1'){ deleteItem(b.dataset.id); return; }
+    b.dataset.armed='1'; b.textContent='متأكد؟ اضغط تاني';
+  });
+
+  /* الصورة بالـAI */
+  $('#pickMyCamera').addEventListener('click',()=>$('#fileMyCamera').click());
+  $('#pickMyGallery').addEventListener('click',()=>$('#fileMyGallery').click());
+  $('#myPhotoChange').addEventListener('click',()=>$('#fileMyGallery').click());
+  ['#fileMyCamera','#fileMyGallery'].forEach(sel=>{
+    $(sel).addEventListener('change',async e=>{
+      const f=e.target.files&&e.target.files[0];
+      e.target.value='';
+      if(!f) return;
+      try{
+        myPhoto=await compress(f,900,0.82);
+        await Store.setMeta('myPhoto',myPhoto);
+        renderMyPhoto(); toast('صورتك اتحفظت ✓');
+      }catch(err){ toast('الصورة مش مقروءة'); }
+    });
+  });
+  $('#copyReq').addEventListener('click',async()=>{
+    const ok=await copyText($('#aiText').value);
+    toast(ok?'الطلب اتنسخ — الصقه في شات Instinct':'مقدرتش أنسخ، اختار النص وانسخه بنفسك');
+  });
+  $('#downloadCard').addEventListener('click',async()=>{
+    const o=rendered.find(x=>x.sig===currentLookSig);
+    if(!o) return;
+    toast('بجهّز البطاقة…');
+    try{
+      const blob=await buildRequestCard(o);
+      downloadBlob(blob,'dolabi-request-'+Date.now()+'.png');
+      toast('البطاقة اتحفظت في التنزيلات ✓');
+    }catch(e){ toast('مقدرتش أجهّز البطاقة'); }
+  });
+  $('#uploadAi').addEventListener('click',()=>$('#fileAi').click());
+  $('#fileAi').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];
+    e.target.value='';
+    if(!f||!currentLookSig) return;
+    try{
+      const blob=await compress(f,1200,0.85);
+      await Store.setLook(currentLookSig,{photo:blob,at:Date.now()});
+      lookCache[currentLookSig]={photo:blob,at:Date.now()};
+      if(view!=='body') setView('body'); else renderOutfits();
+      closeSheets(); toast('الصورة اتخزنت مع الطقم ✓');
+    }catch(err){ toast('الصورة مش مقروءة'); }
+  });
+
+  /* الإعدادات */
+  $('#backupBtn').addEventListener('click',backup);
+  $('#restoreBtn').addEventListener('click',()=>$('#fileRestore').click());
+  $('#fileRestore').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];
+    e.target.value='';
+    if(f) await restore(f);
+  });
+  const wipe=$('#wipeBtn');
+  wipe.addEventListener('click',async()=>{
+    if(wipe.dataset.armed!=='1'){
+      wipe.dataset.armed='1';
+      wipe.innerHTML='<span class="em">🗑️</span><span>متأكد؟ اضغط تاني عشان تمسح كل حاجة<small>مش هترجع تاني</small></span>';
+      return;
+    }
+    await Store.wipe();
+    items=[]; lookCache={}; myPhoto=null;
+    freeURLs(); renderWardrobe(); renderOutfits(); closeSheets();
+    toast('كل حاجة اتمسحت');
+  });
+
+  window.addEventListener('scroll',()=>{
+    $('#topbar').classList.toggle('stuck',window.scrollY>4);
+  },{passive:true});
+}
+
+async function init(){
+  injectCSS();
+  if(location.protocol.indexOf('http')===0){
+    const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest';
+    document.head.appendChild(l);
+    const fav=document.createElement('link'); fav.rel='icon';
+    fav.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2b6b5c"/><g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22a4 4 0 1 1 4-4"/><path d="M32 22 16 35a3 3 0 0 0 2 5h28a3 3 0 0 0 2-5Z"/></g></svg>');
+    document.head.appendChild(fav);
+  }
+  try{
+    await Store.init();
+    items=await Store.items();
+    await loadLooks();
+    myPhoto=(await Store.getMeta('myPhoto'))||null;
+    const savedView=await Store.getMeta('view');
+    view=savedView==='body'?'body':'pieces';
+  }catch(e){
+    items=[]; lookCache={}; myPhoto=null; view='pieces';
+  }
+  bind();
+  setView(view,true);
+  renderWardrobe();
+  renderOutfits();
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+
+})();
+</script>
+</body>
+</html>
